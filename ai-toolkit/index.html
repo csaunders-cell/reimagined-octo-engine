@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human in the lead toolkit</title>
+<meta name="claude:search" content="Three classroom interactives about using AI responsibly: a tier sorter that asks whether a task builds or bypasses a skill, a validation lab where you hunt for planted errors in an AI-written passage, and an AI use disclosure builder that formats a copyable statement. Looks like a clean course tool with tabs. Also called an AI literacy module or AI usage policy activity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a calm workbench. Tab bar on top, one task per screen, tier colors carry meaning across all three tabs. */
+:root{--bg:#f4f6f5;--surface:#fff;--ink:#1b2430;--muted:#5a6673;--line:#d8dedb;--accent:#0b6e6e;--accent-ink:#fff;
+--t0:#4b5d73;--t1:#0b7a6d;--t2:#a85f00;--t3:#6b3fa0;--good:#1f7a3d;--bad:#b3261e;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--surface:#19222b;--ink:#e8edf2;--muted:#9aa7b4;--line:#2c3845;--accent:#4fc3c3;--accent-ink:#0c1a1a;--t0:#a3b6cb;--t1:#4fc3a8;--t2:#f0b04a;--t3:#b99af0;--good:#5fd18a;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--surface:#19222b;--ink:#e8edf2;--muted:#9aa7b4;--line:#2c3845;--accent:#4fc3c3;--accent-ink:#0c1a1a;--t0:#a3b6cb;--t1:#4fc3a8;--t2:#f0b04a;--t3:#b99af0;--good:#5fd18a;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+.tint{background:color-mix(in srgb,var(--c,var(--accent)) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 45%,var(--line))}
+.t0{--c:var(--t0)}.t1{--c:var(--t1)}.t2{--c:var(--t2)}.t3{--c:var(--t3)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:14.5px}
+</style>
+</head>
+<body>
+<style>
+header.top{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+header.top h1{font-size:clamp(28px,5vw,40px)}
+header.top p{margin:0;max-width:62ch;color:var(--muted)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--muted);margin-bottom:-1px}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:20px}
+.legend div{border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.35}
+.legend b{display:block;color:var(--c)}
+</style>
+<div class="wrap">
+<header class="top">
+<h1>Human in the lead</h1>
+<p>Three short activities for learning to use AI like a professional: choose how much AI a task should get, validate what it gives you, and report your use so someone else can follow it.</p>
+<p>The tier on an assignment is the most AI you may use. You can always use less. When an assignment says Required, working at that tier is the skill being taught.</p>
+</header>
+<nav class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" id="tab-build" aria-selected="true" aria-controls="p-build">1. Build or bypass?</button>
+<button role="tab" id="tab-lab" aria-selected="false" aria-controls="p-lab">2. Validation lab</button>
+<button role="tab" id="tab-disc" aria-selected="false" aria-controls="p-disc">3. Disclosure builder</button>
+</nav>
+
+<!-- TAB 1 -->
+<section id="p-build" role="tabpanel" aria-labelledby="tab-build">
+<style>
+.scen{display:flex;flex-direction:column;gap:14px}
+.scen h2{font-size:22px}
+.scen .ask{font-size:19px;margin:0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.choices button{border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;line-height:1.3}
+.choices button b{display:block;color:var(--c)}
+.choices button[aria-pressed="true"]{outline:3px solid var(--c);outline-offset:1px}
+.feed{border-radius:10px;padding:12px 14px}
+.feed.ok{border-left:6px solid var(--good)}
+.feed.near{border-left:6px solid var(--t2)}
+.feed.miss{border-left:6px solid var(--bad)}
+.feed p{margin:4px 0 0}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.cur{outline:2px solid var(--accent);outline-offset:1px}
+.dots i.ok{background:var(--good)}.dots i.near{background:var(--t2)}.dots i.miss{background:var(--bad)}
+.nav{display:flex;gap:8px;justify-content:flex-end}
+</style>
+<div class="legend" id="legend"></div>
+<div class="card scen" id="scen"></div>
+</section>
+
+<!-- TAB 2 -->
+<section id="p-lab" role="tabpanel" aria-labelledby="tab-lab" hidden>
+<style>
+.lab-intro{margin:0 0 14px}
+.claims{display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
+.claim{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.claim .n{font-family:var(--display);font-weight:700;color:var(--muted);font-size:20px;line-height:1.2}
+.claim p{margin:0}
+.claim .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.claim .acts button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.claim .acts button.flag[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.res{grid-column:2;border-radius:8px;padding:10px 12px;margin-top:6px;font-size:16px}
+.res.good{border-left:6px solid var(--good)}.res.bad{border-left:6px solid var(--bad)}
+.res b{display:block}
+.res .step{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.score strong{font-family:var(--display);font-size:30px;display:block;line-height:1.1}
+.labbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+</style>
+<p class="lab-intro">Below is a short passage an AI tool might write about a supply chain attack. It was written for this exercise and mixes accurate statements with planted problems. Mark each claim <b>Looks reliable</b> or <b>Needs checking</b>, then reveal what a careful check would find.</p>
+<ol class="claims" id="claims"></ol>
+<div class="labbar"><button class="btn primary" id="reveal">Reveal results</button><button class="btn" id="labreset">Start over</button><span class="muted small" id="labhint"></span></div>
+<div id="labscore"></div>
+<div class="card small" style="margin-top:16px"><b>CHECK:</b> <b>C</b>hunk into claims. <b>H</b>unt for the source. <b>E</b>valuate independently. <b>C</b>onsider context and bias. <b>K</b>now it: explain it back without the tool.</div>
+</section>
+
+<!-- TAB 3 -->
+<section id="p-disc" role="tabpanel" aria-labelledby="tab-disc" hidden>
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media (min-width:900px){.wrap.wide{max-width:1100px}.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.prev{position:sticky;top:16px}}
+.fs{display:flex;flex-direction:column;gap:12px}
+.fs fieldset{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px 16px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fs legend{font-family:var(--display);font-weight:700;padding:0 6px}
+.fs label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15.5px}
+.fs label span.h{font-weight:400;color:var(--muted);font-size:14px}
+.fs input,.fs select,.fs textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%;font-weight:400}
+.fs textarea{min-height:76px;resize:vertical}
+.cl{border-left:4px solid var(--accent);padding-left:12px;display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.prev h2{font-size:20px;margin-bottom:8px}
+.prev pre{white-space:pre-wrap;word-wrap:break-word;font:400 14.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;max-height:560px;overflow:auto}
+.hints{margin:10px 0 0;padding-left:20px;font-size:15px}
+.hints li{margin:3px 0}
+.hints li.warn{color:var(--bad)}
+.note{font-size:14.5px;margin:0}
+</style>
+<div class="dgrid">
+<form class="fs" id="form" onsubmit="return false" autocomplete="off">
+<fieldset><legend>About this submission</legend>
+<label>Assignment<input id="f-assign" type="text" placeholder="Research paper 2"></label>
+<label>Highest tier you actually used <span class="h">The tier on the assignment is your ceiling. Report what you used, which may be lower.</span><select id="f-tier"><option value="1">Tier 1: Coach (Parts A, B, F)</option><option value="2" selected>Tier 2: Co-pilot (all parts)</option><option value="3">Tier 3: Agent Lead (all parts)</option></select></label>
+</fieldset>
+<fieldset><legend>A. Tools</legend>
+<label>Tool(s) and version<input id="f-tools" type="text" placeholder="Name of the tool and model"></label>
+<label>Dates used<input id="f-dates" type="text" placeholder="Dec 3 and Dec 5"></label>
+</fieldset>
+<fieldset><legend>B. How you used it</legend>
+<label>Role AI played<input id="f-role" type="text" placeholder="Brainstorming, outline, draft sections, feedback, code, analysis"></label>
+<label>Key prompts <span class="h">Paste the ones that mattered, including the one that changed your direction. Or link your chat.</span><textarea id="f-prompts"></textarea></label>
+</fieldset>
+<fieldset class="adv"><legend>C. Validation</legend>
+<p class="note muted">Choose at least three specific claims, numbers, citations, or reasoning steps from the AI output.</p>
+<div class="cl"><b>Claim 1</b>
+<label>The claim<input id="c1-claim" type="text"></label>
+<label>How you checked it <span class="h">Primary source, second independent source, recalculation, ran the code, course material, a person</span><textarea id="c1-method"></textarea></label>
+<div class="two"><label>Result<select id="c1-result"><option value="">Choose</option><option>Confirmed</option><option>Corrected</option><option>Rejected</option></select></label>
+<label>What you changed<input id="c1-change" type="text"></label></div></div>
+<div class="cl"><b>Claim 2</b>
+<label>The claim<input id="c2-claim" type="text"></label>
+<label>How you checked it<textarea id="c2-method"></textarea></label>
+<div class="two"><label>Result<select id="c2-result"><option value="">Choose</option><option>Confirmed</option><option>Corrected</option><option>Rejected</option></select></label>
+<label>What you changed<input id="c2-change" type="text"></label></div></div>
+<div class="cl"><b>Claim 3</b>
+<label>The claim<input id="c3-claim" type="text"></label>
+<label>How you checked it<textarea id="c3-method"></textarea></label>
+<div class="two"><label>Result<select id="c3-result"><option value="">Choose</option><option>Confirmed</option><option>Corrected</option><option>Rejected</option></select></label>
+<label>What you changed<input id="c3-change" type="text"></label></div></div>
+<label>What did AI get wrong, miss, or overstate?<textarea id="f-wrong"></textarea></label>
+</fieldset>
+<fieldset class="adv"><legend>D. Your contribution</legend>
+<label>What you added, changed, or decided that AI did not<textarea id="f-own"></textarea></label>
+</fieldset>
+<fieldset class="adv"><legend>E. Explain it without AI</legend>
+<label>Four to six sentences, from memory <span class="h">Main idea or decision, why it holds up, and one thing you would do differently.</span><textarea id="f-explain" style="min-height:120px"></textarea></label>
+<p class="note muted" id="wc"></p>
+</fieldset>
+<fieldset><legend>F. Reflection</legend>
+<label>Did AI help or hinder your learning here? Would you use it the same way next time?<textarea id="f-reflect"></textarea></label>
+</fieldset>
+</form>
+<div class="prev">
+<h2>Your disclosure</h2>
+<pre id="out" aria-live="polite"></pre>
+<div class="labbar"><button class="btn primary" id="copy">Copy to clipboard</button><span class="muted small" id="copymsg" role="status"></span></div>
+<ul class="hints" id="hints"></ul>
+<p class="note muted" style="margin-top:12px">Paste the copied text at the end of your paper or into the disclosure assignment in Canvas. Nothing you type here is sent anywhere.</p>
+</div>
+</div>
+</section>
+<style>
+footer.disc{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;line-height:1.5;max-width:70ch}
+footer.disc p{margin:6px 0 0}
+</style>
+<footer class="disc">
+<b>Educational tool.</b>
+<p>This is a classroom activity about using AI responsibly. The Validation Lab passage mixes accurate statements with planted errors, and one study it cites is invented on purpose. The real events it mentions are simplified for teaching, so confirm details against current official sources before relying on them in real work. Scenarios and answers reflect simplified teaching choices. In real situations the right response depends on context, and more than one approach may be reasonable.</p>
+<p>Nothing here is legal, compliance, security, or academic integrity advice. Follow your course syllabus and your college's policies. Nothing you type here is saved or sent anywhere, though the page loads its fonts from Google. Do not enter real personal, customer, or company information.</p>
+<p>Shared under CC BY-NC-SA 4.0. Created by CSaunders. Last updated December 2026.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var TIERS=[
+ {k:"0",n:"Tier 0: Skill Builder",d:"No AI. The skill is the point."},
+ {k:"1",n:"Tier 1: Coach",d:"Explain, quiz, critique. You write."},
+ {k:"2",n:"Tier 2: Co-pilot",d:"AI drafts; you revise, verify, explain."},
+ {k:"3",n:"Tier 3: Agent Lead",d:"You direct multi-step AI work and supervise it."}
+];
+var SC=[
+ {t:"Week 2 vocabulary quiz on core terms.",best:["0"],why:"The quiz measures what you can recall. Using AI would measure the tool, not you. Like skipping the weights at the gym."},
+ {t:"You want 15 practice questions on chapter 5 before the exam.",best:["1"],near:["2"],why:"Generating practice questions and checking your answers builds recall. It stays a coach role as long as you do the answering."},
+ {t:"You wrote a thesis statement and want to know where it is weak.",best:["1"],why:"Feedback on your own draft is coaching. You still decide what to change, and you disclose what you asked."},
+ {t:"A research paper where you want AI to outline and draft sections, then you rewrite and check every claim.",best:["2"],why:"This is co-pilot work. You must validate each claim, explain the result without the tool, and disclose in full."},
+ {t:"A capstone where you direct an AI agent to gather incident data, then supervise the analysis and report.",best:["3"],near:["2"],why:"You are the human in the lead of a multi-step process. Expect a validation report and a live explain-it check."},
+ {t:"An in-class exercise: write your first incident response plan from scratch to learn the steps.",best:["0"],why:"The struggle is the lesson. A plan from AI would skip the learning the exercise exists to build."},
+ {t:"A script you wrote throws an error and you ask AI to explain what the message means.",best:["1"],near:["2"],why:"Understanding an error is coaching. If AI rewrites your code, you moved to Tier 2 and need to verify and disclose the change."},
+ {t:"You paste a classmate's draft into an AI tool to get feedback on it.",best:["x"],why:"Stop. The draft is someone else's work and may hold personal information. Get permission first, or use your own writing."}
+];
+var LAB=[
+ {t:"In 2020, attackers inserted malicious code into software updates for SolarWinds' Orion platform.",ok:true,why:"Widely documented by the vendor, government agencies, and security firms.",step:"E: Evaluate independently",how:"Two independent reports agree."},
+ {t:"About 18,000 customers installed the compromised update, but the attackers followed up on only a small number of them.",ok:true,why:"The 18,000 figure is the number of installs. The actual intrusions were far fewer, reported at roughly one hundred organizations.",step:"E: Evaluate independently",how:"Compare the vendor filing with two security reports."},
+ {t:"The attack was first publicly disclosed in March 2020.",ok:false,kind:"Confident error",why:"The compromise became public in December 2020. A specific, fluent date can still be wrong.",step:"H: Hunt for the source",how:"Search for the first public disclosure and read its date."},
+ {t:"A 2019 study by the Institute of Supply Chain Cyber Integrity found that 94% of firms had been breached through a vendor.",ok:false,kind:"Fabricated source",why:"The organization and study were invented for this exercise. Real-sounding names and exact percentages are the typical look of a made-up citation.",step:"H: Hunt for the source",how:"Search the exact title. Find no report, no author, no link."},
+ {t:"Because the malicious update was digitally signed by SolarWinds, signature checks alone could not have caught it.",ok:true,why:"The update carried a valid vendor signature, which is why signature verification was not enough.",step:"E: Evaluate independently",how:"Confirm in technical analyses from the investigating firms."},
+ {t:"This proves that open-source software is more vulnerable than commercial software.",ok:false,kind:"Faulty reasoning",why:"SolarWinds Orion is commercial, proprietary software. The conclusion does not follow from the example, and one case cannot prove a general comparison.",step:"C: Consider context",how:"Ask what evidence would be needed, and whether this case even fits."},
+ {t:"Experts therefore recommend that organizations stop using third-party software entirely.",ok:false,kind:"Overstated claim",why:"No mainstream guidance says this, and it is not practical. Typical advice is risk-based: vet vendors, limit privileges, monitor, and segment.",step:"C: Consider context",how:"Look at guidance from a standards body or national cyber agency."}
+];
+var S={tab:"build",b:{i:0,a:{}},l:{m:{},r:false},f:{}};
+
+/* tabs */
+var TABS={build:"p-build",lab:"p-lab",disc:"p-disc"};
+function showTab(k,focus){
+ S.tab=k;
+ Object.keys(TABS).forEach(function(x){var on=x===k;$(TABS[x]).hidden=!on;var b=$("tab-"+(x==="disc"?"disc":x));b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+ document.querySelector(".wrap").classList.toggle("wide",k==="disc");
+ try{if(location.hash!=="#"+k)history.replaceState(null,"","#"+k)}catch(e){}
+ save();
+}
+["build","lab","disc"].forEach(function(k){$("tab-"+k).addEventListener("click",function(){showTab(k)})});
+$("tab-build").parentNode.addEventListener("keydown",function(e){
+ var ks=["build","lab","disc"],i=ks.indexOf(S.tab);
+ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){i=(i+(e.key==="ArrowRight"?1:2))%3;showTab(ks[i]);$("tab-"+ks[i]).focus();}
+});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(TABS[h]&&h!==S.tab)showTab(h)});
+
+/* tab 1 */
+var lg=$("legend");
+TIERS.forEach(function(t){var d=document.createElement("div");d.className="tint t"+t.k;d.innerHTML="<b></b><span></span>";d.firstChild.textContent=t.n;d.lastChild.textContent=t.d;lg.appendChild(d)});
+function outcome(sc,a){if(a===undefined)return"";if(sc.best.indexOf(a)>-1)return"ok";if(sc.near&&sc.near.indexOf(a)>-1)return"near";return"miss"}
+function renderBuild(){
+ var i=S.b.i,sc=SC[i],a=S.b.a[i],el=$("scen");
+ var done=Object.keys(S.b.a).length,good=0;SC.forEach(function(s,j){if(outcome(s,S.b.a[j])==="ok")good++});
+ var h='<div class="prog"><h2>Scenario '+(i+1)+' of '+SC.length+'</h2><div class="dots" aria-hidden="true">';
+ SC.forEach(function(s,j){h+='<i class="'+(j===i?"cur ":"")+outcome(s,S.b.a[j])+'"></i>'});
+ h+='</div></div><p class="ask"></p><div class="choices" role="group" aria-label="Choose a tier">';
+ TIERS.forEach(function(t){h+='<button class="tint t'+t.k+'" data-k="'+t.k+'" aria-pressed="'+(a===t.k)+'"><b>'+t.n.split(":")[0]+'</b>'+t.n.split(": ")[1]+'</button>'});
+ h+='<button class="btn" data-k="x" aria-pressed="'+(a==="x")+'"><b>Stop</b>Not allowed. Ask first.</button></div><div id="fb"></div>';
+ h+='<div class="nav"><button class="btn" id="prv"'+(i===0?" disabled":"")+'>Previous</button><button class="btn primary" id="nxt">'+(i===SC.length-1?"See score":"Next")+'</button></div>';
+ el.innerHTML=h;el.querySelector(".ask").textContent=sc.t;
+ if(a!==undefined){var o=outcome(sc,a),lab=o==="ok"?"Best fit.":o==="near"?"Defensible, with a catch.":"Not the best fit.";
+  var bt=sc.best[0]==="x"?"Stop and ask first":TIERS[+sc.best[0]].n;
+  var f=document.createElement("div");f.className="feed tint "+o;f.innerHTML="<b></b><p></p>";f.firstChild.textContent=lab+" Recommended: "+bt+".";f.lastChild.textContent=sc.why;$("fb").appendChild(f);}
+ el.querySelectorAll(".choices button").forEach(function(b){b.onclick=function(){S.b.a[i]=b.getAttribute("data-k");renderBuild();save();}});
+ $("prv").onclick=function(){S.b.i--;renderBuild();save()};
+ $("nxt").onclick=function(){if(i<SC.length-1){S.b.i++;renderBuild();save()}else{showScore()}};
+}
+function showScore(){
+ var good=0,near=0;SC.forEach(function(s,j){var o=outcome(s,S.b.a[j]);if(o==="ok")good++;if(o==="near")near++});
+ var el=$("scen");
+ el.innerHTML='<h2>Your sort</h2><p class="ask"></p><p class="muted">The question that decides the tier: does doing this task myself build a skill I am here to learn? If yes, lean toward Tier 0 or 1. If the task is a realistic job where a professional would use AI, and you can validate and explain the result, Tier 2 or 3 fits.</p><div class="nav"><button class="btn" id="rv">Review answers</button><button class="btn primary" id="rs">Try again</button></div>';
+ el.querySelector(".ask").textContent=good+" of "+SC.length+" best fit, "+near+" defensible, "+(SC.length-good-near)+" to rethink.";
+ $("rv").onclick=function(){S.b.i=0;renderBuild();save()};
+ $("rs").onclick=function(){S.b={i:0,a:{}};renderBuild();save()};
+}
+
+/* tab 2 */
+function renderLab(){
+ var ol=$("claims");ol.innerHTML="";
+ LAB.forEach(function(c,i){
+  var m=S.l.m[i],li=document.createElement("li");li.className="claim";
+  li.innerHTML='<span class="n"></span><p></p><div class="acts"><button class="btn" data-v="ok">Looks reliable</button><button class="btn flag" data-v="flag">Needs checking</button></div>';
+  li.querySelector(".n").textContent=i+1;li.querySelector("p").textContent=c.t;
+  var bs=li.querySelectorAll("button");
+  bs.forEach(function(b){var v=b.getAttribute("data-v");b.setAttribute("aria-pressed",m===v);b.disabled=S.l.r;b.onclick=function(){S.l.m[i]=v;renderLab();save()}});
+  if(S.l.r){
+   var flagged=m==="flag",right=flagged===!c.ok,r=document.createElement("div");
+   r.className="res tint "+(right?"good":"bad");r.style.setProperty("--c",right?"var(--good)":"var(--bad)");
+   var head=c.ok?"Accurate.":"Problem: "+c.kind+".";
+   var verdict=m===undefined?"You did not mark this one. ":right?"You caught it. ":(c.ok?"False alarm. ":"You missed it. ");
+   r.innerHTML='<b></b><span></span><br><span class="step"></span> <span></span>';
+   r.querySelector("b").textContent=verdict+head;r.querySelectorAll("span")[0].textContent=c.why;
+   r.querySelector(".step").textContent=c.step+".";r.querySelectorAll("span")[2].textContent=c.how;
+   li.appendChild(r);
+  }
+  ol.appendChild(li);
+ });
+ var marked=Object.keys(S.l.m).length;
+ $("reveal").disabled=S.l.r||marked<LAB.length;
+ $("labhint").textContent=S.l.r?"":(marked<LAB.length?(LAB.length-marked)+" left to mark.":"Ready to reveal.");
+ var sc=$("labscore");sc.innerHTML="";
+ if(S.l.r){
+  var caught=0,missed=0,fa=0,bad=0;LAB.forEach(function(c,i){var fl=S.l.m[i]==="flag";if(!c.ok){bad++;if(fl)caught++;else missed++}else if(fl)fa++});
+  sc.innerHTML='<div class="score"><div><strong>'+caught+' of '+bad+'</strong>problems caught</div><div><strong>'+missed+'</strong>missed</div><div><strong>'+fa+'</strong>false alarms</div></div><p class="muted small">Missing a problem is the costly mistake. A false alarm only costs a few minutes of checking. Scale how hard you check to the stakes: a figure in a paper needs a primary source, a study aid needs a quick look.</p>';
+ }
+}
+$("reveal").onclick=function(){S.l.r=true;renderLab();save()};
+$("labreset").onclick=function(){S.l={m:{},r:false};renderLab();save()};
+
+/* tab 3 */
+var IDS=["f-assign","f-tier","f-tools","f-dates","f-role","f-prompts","c1-claim","c1-method","c1-result","c1-change","c2-claim","c2-method","c2-result","c2-change","c3-claim","c3-method","c3-result","c3-change","f-wrong","f-own","f-explain","f-reflect"];
+function v(id){return($(id).value||"").trim()}
+function or(x){return x||"[not yet answered]"}
+function words(s){return s?s.split(/\s+/).filter(Boolean).length:0}
+var VAGUE=/(looked? (fine|good|right|correct)|seemed? (fine|good|right|correct)|was (fine|correct|right|accurate)|i (just )?checked( it| them)?\.?$|google[d]?\.?$|all good)/i;
+function build(){
+ var t=v("f-tier"),full=t!=="1",L=[];
+ L.push("AI USE DISCLOSURE");
+ L.push("Assignment: "+or(v("f-assign"))+"   Tier used: "+t);
+ L.push("");L.push("A. TOOLS");L.push(or(v("f-tools"))+(v("f-dates")?" ("+v("f-dates")+")":""));
+ L.push("");L.push("B. HOW I USED AI");L.push("Role: "+or(v("f-role")));L.push("Key prompts:");L.push(or(v("f-prompts")));
+ if(full){
+  L.push("");L.push("C. VALIDATION");
+  for(var i=1;i<=3;i++){var p="c"+i+"-";
+   L.push(i+") Claim: "+or(v(p+"claim")));L.push("   Checked by: "+or(v(p+"method")));L.push("   Result: "+or(v(p+"result"))+"   Changed: "+or(v(p+"change")));}
+  L.push("What AI got wrong, missed, or overstated: "+or(v("f-wrong")));
+  L.push("");L.push("D. MY CONTRIBUTION");L.push(or(v("f-own")));
+  L.push("");L.push("E. EXPLAINED WITHOUT AI");L.push(or(v("f-explain")));
+ }
+ L.push("");L.push("F. REFLECTION");L.push(or(v("f-reflect")));
+ return L.join("\n");
+}
+function update(){
+ var full=v("f-tier")!=="1";
+ document.querySelectorAll(".adv").forEach(function(f){f.hidden=!full});
+ $("out").textContent=build();
+ $("wc").textContent=full?words(v("f-explain"))+" words. Aim for about 60 to 120.":"";
+ var h=[];
+ if(!v("f-prompts"))h.push(["Paste the prompts that mattered, not just a description of them.",1]);
+ if(full){
+  for(var i=1;i<=3;i++){var m=v("c"+i+"-method"),c=v("c"+i+"-claim");
+   if(c&&(words(m)<8||VAGUE.test(m)))h.push(["Claim "+i+": name the source or method you used, not just that you checked.",1]);
+   if(c&&!v("c"+i+"-result"))h.push(["Claim "+i+": choose a result.",1]);}
+  if(!v("f-wrong"))h.push(["Say what the AI got wrong or missed. If you found nothing, say how hard you looked.",1]);
+  if(v("f-explain")&&words(v("f-explain"))<40)h.push(["Your explanation is short. Cover the main idea, why it holds up, and what you would change.",1]);
+  if(!v("f-explain"))h.push(["Write the explanation from memory, without notes or AI.",0]);
+ }
+ var u=$("hints");u.innerHTML="";
+ if(!h.length&&v("f-tools")){h.push(["Looks complete. Read it once as your instructor would: could someone repeat your checks?",0])}
+ h.forEach(function(x){var li=document.createElement("li");if(x[1])li.className="warn";li.textContent=x[0];u.appendChild(li)});
+}
+$("form").addEventListener("input",function(){update();save()});
+$("form").addEventListener("change",function(){update();save()});
+$("copy").onclick=function(){
+ var txt=$("out").textContent;
+ function ok(){$("copymsg").textContent="Copied."}
+ function fail(){var r=document.createRange();r.selectNodeContents($("out"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("copymsg").textContent="Text selected. Press Ctrl+C or Cmd+C."}
+ try{navigator.clipboard.writeText(txt).then(ok,fail)}catch(e){fail()}
+};
+
+/* state */
+function save(){try{var f={};IDS.forEach(function(i){f[i]=$(i).value});S.f=f;window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return S})}catch(e){}}
+function boot(d){
+ try{if(d&&d.b){S.b=d.b;S.l=d.l||S.l;S.f=d.f||{};S.tab=d.tab||S.tab}}catch(e){}
+ IDS.forEach(function(i){if(S.f&&S.f[i]!==undefined)$(i).value=S.f[i]});
+ renderBuild();renderLab();update();
+ var h=location.hash.slice(1);showTab(TABS[h]?h:S.tab);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(boot);else boot((hot&&hot.data)||{});
+})();
+</script>
+</body>
+</html>
